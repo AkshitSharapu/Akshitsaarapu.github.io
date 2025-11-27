@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Calculator</title>
+
+  <!-- Curvy Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+  <style>
+    body{
+      margin: 0;
+      padding: 0;
+      background-color: yellow;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    header{
+      font-family: 'Great Vibes', cursive;
+      font-size: 60px;
+      text-align: center;
+      margin-top:30px;
+      margin-bottom: 30px;
+    }
+
+    .container{
+      width: 500px;
+      height: 400px;
+      border: 3px solid black;
+      background-color: white;
+      box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+      padding-top: 60px;
+      padding-bottom: 40px;
+    }
+
+    .dec{
+      background-color: red;
+      width: 90px;
+      height: 90px;
+      border-radius: 0px 70px 30px 5px;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .dec1{
+      background-color: red;
+      width: 90px;
+      height: 90px;
+      border-radius: 5px 30px 70px 0px;
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      transform: rotate(180deg);
+    }
+
+    /* Floating Label Input */
+    .input-box {
+      position: relative;
+      width: 260px;
+      margin-left: 120px;
+      margin-top: 35px;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 10px 5px;
+      font-size: 18px;
+      border: none;
+      border-bottom: 2px solid black;
+      background: transparent;
+      outline: none;
+    }
+
+    .input-box label {
+      position: absolute;
+      left: 5px;
+      top: 10px;
+      color: #555;
+      font-size: 16px;
+      pointer-events: none;
+      transition: 0.3s ease;
+      font-style: italic;
+    }
+
+    .input-box input:hover + label,
+    .input-box input:focus + label,
+    .input-box input:not(:placeholder-shown) + label {
+      top: -15px;
+      font-size: 14px;
+      color: blue;
+    }
+
+    input::placeholder {
+      color: transparent;
+    }
+
+    #btn{
+      margin-left: 200px;
+      margin-top: 30px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      background: black;
+      color: white;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    #output-div {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>Attendance Calculator</header>
+
+  <div class="container">
+
+    <div class="dec"></div>
+
+    <!-- Inputs -->
+    <div class="input-box">
+      <input id="target-input" type="number" placeholder=" " required>
+      <label>Target Percentage</label>
+    </div>
+
+    <div class="input-box">
+      <input id="present-input" type="number" placeholder=" " required>
+      <label>Present Classes</label>
+    </div>
+
+    <div class="input-box">
+      <input id="total-input" type="number" placeholder=" " required>
+      <label>Total Classes</label>
+    </div>
+
+    <button id="btn">Calculate</button>
+
+    <div id="output-div"></div>
+
+    <div class="dec1"></div>
+
+  </div>
+
+  <!-- SCRIPT STARTS HERE -->
+  <script>
+    const targetInput = document.getElementById("target-input");
+    const presentInput = document.getElementById("present-input");
+    const totalInput = document.getElementById("total-input");
+    const btn = document.getElementById("btn");
+    const outputDiv = document.getElementById("output-div");
+
+    btn.addEventListener("click", () => {
+      let present = parseInt(presentInput.value);
+      let total = parseInt(totalInput.value);
+      let percentage = parseInt(targetInput.value);
+
+      if (isNaN(present) || isNaN(total) || isNaN(percentage)) {
+        return outputDiv.innerText = "Please enter valid numbers!";
+      }
+
+      if (present < 0 || total <= 0 || present > total) {
+        return outputDiv.innerText = "Invalid values entered!";
+      }
+
+      if (present / total >= percentage / 100) {
+        const canBunk = daysToBunk(present, total, percentage);
+        return outputDiv.innerHTML = daysToBunkText(canBunk, present, total);
+      }
+
+      const needToAttend = reqAttendance(present, total, percentage);
+      return outputDiv.innerHTML = daysToAttendClassText(
+        needToAttend,
+        present,
+        total,
+        percentage
+      );
+    });
+
+    const reqAttendance = (present, total, percentage) => {
+      return Math.ceil((percentage * total - 100 * present) / (100 - percentage));
+    };
+
+    const daysToBunk = (present, total, percentage) => {
+      return Math.floor((100 * present - percentage * total) / percentage);
+    };
+
+    const daysToBunkText = (daysAvailableToBunk, present, total) =>
+      `You can bunk for <strong>${daysAvailableToBunk}</strong> more days.<br>
+      Current Attendance: <strong>${present}/${total}</strong> → <strong>${((present / total) * 100).toFixed(2)}%</strong><br>
+      Attendance Then: <strong>${present}/${daysAvailableToBunk + total}</strong> → <strong>${(
+        (present / (daysAvailableToBunk + total)) * 100
+      ).toFixed(2)}%</strong>`;
+
+    const daysToAttendClassText = (need, present, total, percentage) =>
+      `You need to attend <strong>${need}</strong> more classes to reach ${percentage}%<br>
+      Current: <strong>${present}/${total}</strong> → <strong>${((present / total) * 100).toFixed(2)}%</strong><br>
+      After Attending: <strong>${present + need}/${total + need}</strong> → <strong>${(
+        ((present + need) / (total + need)) * 100
+      ).toFixed(2)}%</strong>`;
+  </script>
+
+</body>
+</html>
